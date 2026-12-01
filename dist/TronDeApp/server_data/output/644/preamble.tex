@@ -1,0 +1,180 @@
+% =====================================================================
+%  PREAMBLE — dùng chung cho PDF (pdflatex) và DOCX/HTML (pandoc)
+% ---------------------------------------------------------------------
+%  Công tắc \ifVACTpdf:
+%   * pdflatex/xelatex/lualatex chạy dòng \csname VACTpdftrue\endcsname
+%     -> \VACTpdftrue  -> dùng định nghĩa gốc để in PDF.
+%   * pandoc không đọc được \csname ... \endcsname nên công tắc giữ
+%     giá trị false -> dùng các định nghĩa "thân thiện" với pandoc
+%     (xem nhánh \else trong macros.tex).
+%  KHÔNG xoá/đổi tên hai dòng dưới đây.
+% =====================================================================
+\newif\ifVACTpdf
+\csname VACTpdftrue\endcsname
+\usepackage[version=4]{mhchem}
+\usepackage[utf8]{vietnam}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{float}
+\usepackage{array}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{comment}
+\usepackage{multicol}
+\usepackage{svg}
+\usepackage{wrapfig} % ở preamble
+\usepackage{enumitem}
+\usepackage{geometry}
+\newlength{\choicemargin}
+\setlength{\choicemargin}{1em}
+\geometry{margin=1.5cm, left=0.75cm, right=0.75cm, top=0.5cm}
+\usepackage{times}
+\setlength{\parindent}{2pt}
+\usepackage{xparse}
+\linespread{1}\selectfont
+\setlength{\footskip}{25pt}
+\usepackage{newtxmath}
+% Footer
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\newcommand{\inputspace}[1]{
+\input{#1}
+\vspace{1em}
+}
+
+% ===== Exam Code =====
+\newcommand{\examcode}{644} % <-- chỉnh số đề tại đây
+%3 cái dưới này là placeholder
+\newcommand{\group}{}   % Chỉ sử dụng để đánh dấu nhóm câu cần tráo đề vị trí câu trong nhóm
+\newcommand{\randomgroup}{} % Chỉ sử dụng để đánh dấu các nhóm câu cần tráo
+\newcommand{\noshuffle}{} % giữ nguyên vị trí đáp án trong câu
+\newcommand{\blank}{\myuline{\hspace{1.25cm}} \hspace{.15em}}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\ifVACTpdf
+% =====================================================================
+%  PHẦN CHỈ DÀNH CHO PDF
+% =====================================================================
+
+% ----- Ký tự Unicode chưa được khai báo trong bảng mã T5 (vietnam) -----
+% (trước đây gây lỗi "Unicode character ... not set up for use with LaTeX")
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}           % α
+\DeclareUnicodeCharacter{201F}{\textquotedblleft}             % ‟
+\DeclareUnicodeCharacter{201B}{\textquoteleft}                % ‛
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}                % −
+% Gạch ngang "–" gõ trong công thức (vd. $\text{M}^{–1}$) -> dấu trừ
+\DeclareUnicodeCharacter{2013}{\TextOrMath{\textendash}{-}} % –
+
+% ----- "\\" đặt ở chỗ chưa có dòng nào (sau \par, sau môi trường center, ...)
+% Trước đây gây lỗi "There's no line here to end" và LaTeX tự bỏ qua lệnh đó.
+% Giữ nguyên hành vi bỏ qua (bố cục PDF không đổi) nhưng không báo lỗi nữa.
+\makeatletter
+\renewcommand*{\@nolnerr}{}
+\makeatother
+
+% ===== Style for exam code box =====
+\setlength{\fboxrule}{1pt}   % độ dày viền
+\setlength{\fboxsep}{6pt}      % padding trong box
+
+\newcommand{\examcodebox}{
+\fbox{
+    \begin{minipage}{3.5cm}
+        \centering
+        \textbf{\large Mã đề thi: \examcode}
+    \end{minipage}
+}
+}
+
+% ===== First Page Header =====
+\newcommand{\makeexamheader}{
+{\setlength{\parskip}{0pt}
+\setlength{\baselineskip}{1em}
+
+\noindent
+\begin{minipage}{0.5\textwidth}
+    \centering
+    \textbf{MIT HÀN THUYÊN}\\[3pt]
+    \textbf{THI THỬ ĐÁNH GIÁ NĂNG LỰC}\\[1pt]
+    \rule{0.5\linewidth}{1pt}
+\end{minipage}
+\hfill
+\begin{minipage}{0.5\textwidth}
+    \centering
+    \textbf{KỲ THI THỬ NĂM 2027 – LẦN 2}\\[3pt]
+    \textbf{\textit{Thời gian làm bài: 150 phút}}\\[3pt]
+    \textbf{\textit{(Đề thi gồm \pageref{LastPage} trang)}}
+\end{minipage}
+
+\vspace{5pt}
+
+\noindent
+Họ và tên thí sinh: \dotfill \hspace{0cm}
+Số báo danh: \dotfill
+\hfill
+\examcodebox
+
+\vspace{6pt}
+\hrule
+}
+}
+
+% --- Line spacing = 0 ---
+% LƯU Ý: viết qua \csname để pandoc không đọc được định nghĩa này.
+% (Trước đây \def\normalsize{...\normalsize...} khiến pandoc khai triển
+%  đệ quy vô hạn -> treo khi xuất DOCX/HTML.)
+\makeatletter
+\expandafter\def\csname normalsize\endcsname{%
+  \@setfontsize\normalsize{12pt}{14.4pt} % ~1.1 line spacing
+}
+\makeatother
+\normalsize
+% --- Remove list spacing ---
+\setlist{
+    itemsep=0pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt
+}
+
+% --- Multicol spacing ---
+\setlength{\multicolsep}{2pt}
+% Source - https://tex.stackexchange.com/a/527693
+% Posted by Skippy le Grand Gourou, modified by community. See post 'Timeline' for change history
+% Retrieved 2026-04-10, License - CC BY-SA 4.0
+\fancyhf{}
+\pagestyle{fancy} % <<< THÊM DÒNG NÀY
+
+\fancyfoot[L]{\normalsize Thí sinh phải nộp lại đề thi và phiếu trả lời}
+\fancyfoot[R]{\normalsize Mã đề thi: \examcode \hspace{0pt} -  Trang \textbf{\thepage/\pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0pt}
+
+\else
+% =====================================================================
+%  PHẦN CHỈ DÀNH CHO PANDOC (DOCX / HTML)
+%  Bộ lọc vact.lua sẽ thay các lệnh \VACT... bằng nội dung thật.
+% =====================================================================
+\newcommand{\examcodebox}{\textbf{Mã đề thi: \examcode}}
+
+\newcommand{\makeexamheader}{
+\begin{tabular}{cc}
+\textbf{MIT HÀN THUYÊN} & \textbf{KỲ THI THỬ NĂM 2027 – LẦN 1} \\
+\textbf{THI THỬ ĐÁNH GIÁ NĂNG LỰC} & \textbf{\textit{Thời gian làm bài: 150 phút}} \\
+ & \textbf{\textit{(Đề thi gồm \pageref{LastPage} trang)}} \\
+\end{tabular}
+
+Họ và tên thí sinh: \VACTdotfill{} Số báo danh: \VACTdotfill{} \examcodebox
+
+\VACThrule
+}
+\fi
+
+\usepackage{titlesec}
+\titleformat{\section}
+  {\normalfont\bfseries}
+  {}{0pt}{}
+\titleformat{\subsection}
+  {\normalfont\bfseries}
+  {}{0pt}{}
+\titlespacing*{\section}{0pt}{0.2em}{-0.1em}
+\titlespacing*{\subsection}{0pt}{0.2em}{0em}

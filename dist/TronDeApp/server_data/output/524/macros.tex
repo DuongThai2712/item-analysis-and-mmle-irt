@@ -1,0 +1,310 @@
+\usepackage{changepage}
+\usepackage{tikz}
+\newcounter{question}
+\usepackage{varwidth}
+\usepackage{ulem}
+\usepackage{multicol}
+\usepackage[most]{tcolorbox}
+\usepackage{contour}
+\usepackage{calc} % cần cho widthof
+
+% =====================================================================
+%  Cú pháp các lệnh (dùng trong content/*.tex) — GIỮ NGUYÊN:
+%    \q{...}                 \errorq{1}{2}{3}{4}{5}{6}{7}{8}{9}
+%    \choiceOne{A}{B}{C}{D}  \choiceTwo{A}{B}{C}{D}  \choiceFour{A}{B}{C}{D}
+%    \reading{số câu}{...}   \engread{số câu}{\item ...}
+%    \pimg{chữ}{ảnh}         \p{...}      \source{nguồn}{tác phẩm}
+%    \myuline{...}  \err{...}{...}  \blank   \begin{poemblock}...\end{poemblock}
+%    \choice{A}{B}{C}{D}     -> TỰ CHỌN 4 cột / 2 cột / 1 cột theo độ dài đáp án
+%  Nhánh \ifVACTpdf : định nghĩa gốc để in PDF.
+%  Nhánh \else      : định nghĩa tương đương cho pandoc (DOCX/HTML).
+% =====================================================================
+
+% ===== Tuỳ chọn bố cục đáp án (đặt trong preamble hoặc main.tex, trước \begin{document}) =====
+%   \choicelinestrue  -> MỌI đáp án (kể cả \choice, \choiceTwo, \choiceFour) xuống dòng riêng
+%   \choiceautotrue   -> \choiceOne/\choiceTwo/\choiceFour cũng tự chọn bố cục như \choice
+\newif\ifchoicelines
+\newif\ifchoiceauto
+% Khoảng hở tối thiểu giữa đáp án dài nhất và mép cột khi \choice chọn 4 hoặc 2 cột.
+% Tăng lên nếu muốn \choice "khó" xếp nhiều cột hơn.
+\newlength{\choicegap}
+\setlength{\choicegap}{0pt}
+\ifVACTpdf
+% =====================================================================
+%  PDF
+% =====================================================================
+\renewcommand{\ULthickness}{0.5pt}
+\setlength{\ULdepth}{1.8pt}
+
+\contourlength{1pt}
+\contourlength{0.8pt}
+
+\newcommand{\myuline}[1]{
+  \hspace{-0.5em}
+  \uline{\phantom{#1}}%
+  \llap{\contour{white}{#1}}%
+}
+\newenvironment{poemblock}
+{%
+\begin{varwidth}[t]{0.5\linewidth}
+\setlength{\parindent}{1pt}
+\setlength{\parskip}{0pt}
+}
+{%
+\end{varwidth}
+}
+
+\newcommand{\q}[1]{
+\par
+\stepcounter{question}
+\noindent
+\textbf{Câu \thequestion:} #1
+}
+
+\newcommand{\err}[2]{%
+\begingroup
+\setbox0=\hbox{#1\strut}% ⚠️ đo text gốc, KHÔNG uline
+\leavevmode
+\myuline{#1}% hiển thị
+\rlap{%
+  \hspace*{-\wd0}%
+  \hspace*{0.5\wd0}%
+  \raisebox{-1.2em}{\makebox[0pt]{#2}}%
+}%
+\endgroup
+}
+% (Đã bỏ "\\" sau \par ở cuối lệnh: trước đây gây lỗi
+%  "There's no line here to end" và vốn bị LaTeX bỏ qua.)
+\newcommand{\errorq}[9]{
+\par
+\stepcounter{question} % <<< THÊM DÒNG NÀY
+\noindent
+\textbf{Câu \thequestion: }%
+#1\,\err{#2}{\textbf{A}}%
+\,#3\,\err{#4}{\textbf{B}}%
+\,#5\,\err{#6}{\textbf{C}}%
+\,#7\,\err{#8}{\textbf{D}}%
+\,#9
+\par
+}
+
+% \caption dùng trong \pimg không nằm trong figure/table
+% -> trước đây lỗi "\caption outside float". Nay in chú thích căn giữa.
+\newcommand{\pimg}[2]{{
+\par
+\noindent
+\begin{minipage}{0.68\textwidth}
+\setlength{\parindent}{1.5em}
+#1
+\end{minipage}
+\hfill
+\begin{minipage}{0.3\textwidth}
+\centering
+\renewcommand{\caption}[1]{\par##1\par}%
+#2
+\end{minipage}
+\par
+}}
+
+\newcommand{\p}[1]{{
+\par
+\hangindent=0pt
+\hangafter=1
+\setlength{\parindent}{1.5em}
+#1
+\par
+}}
+
+\newcommand{\source}[2]{%
+\par\nobreak
+\noindent\makebox[\linewidth][r]{(#1, \textit{#2})}%
+\vspace{-1.5em}%
+}
+
+\newcommand{\choiceOne}[4]{
+\hspace{5em}
+\par\noindent
+\begin{itemize}[label=, leftmargin=\choicemargin, itemsep=1pt, topsep=0pt]
+\item \textbf{A.} #1
+\item \textbf{B.} #2
+\item \textbf{C.} #3
+\item \textbf{D.} #4
+\end{itemize}
+}
+
+\newcommand{\choiceTwo}[4]{
+\hspace{5em}
+\par\noindent
+\begin{adjustwidth}{\choicemargin}{0pt}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1}
+\begin{tabular}{@{}p{0.5\textwidth}@{\hspace{0.0\textwidth}}p{0.48\textwidth}@{}}
+\textbf{A.} #1 & \textbf{B.} #2 \\
+\textbf{C.} #3 & \textbf{D.} #4 \\
+\end{tabular}
+\end{adjustwidth}
+}
+\newcommand{\choiceFour}[4]{
+\hspace{5em}
+\par\noindent
+\begin{adjustwidth}{\choicemargin}{0pt}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1}
+\begin{tabular}{@{}p{0.25\textwidth}@{\hspace{0.0\textwidth}}
+                p{0.25\textwidth}@{\hspace{0.0\textwidth}}
+                p{0.25\textwidth}@{\hspace{0.0\textwidth}}
+                p{0.25\textwidth}@{}}
+\textbf{A.} #1 &
+\textbf{B.} #2 &
+\textbf{C.} #3 &
+\textbf{D.} #4
+\end{tabular}
+\end{adjustwidth}
+}
+
+% ===== \choice: tự chọn bố cục theo độ dài đáp án =====
+% Định nghĩa trong vactchoice.sty (để riêng vì pandoc không đọc được các
+% lệnh \ifdim/\ifx bên trong). Gói này cũng làm \choiceOne/Two/Four ghi bố cục
+% vào .aux và tuân theo \choicelinestrue / \choiceautotrue.
+\usepackage{vactchoice}
+
+\newcommand{\reading}[2]{
+\textbf{Dựa vào thông tin dưới đây để trả lời các câu từ
+\the\numexpr\value{question}+1\relax\ đến
+\the\numexpr\value{question}+#1\relax}
+\noindent
+#2
+}
+\newcommand{\engread}[2]{
+\noindent\textbf{Questions
+\the\numexpr\value{question}+1\relax-\the\numexpr\value{question}+#1\relax:} \textit{Read the passage carefully.}%
+\begin{list}{\arabic{enumi}.}{
+    \usecounter{enumi}
+    \leftmargin=2em
+    \itemindent=0pt
+    \itemsep=-0.5em
+    \topsep=0pt
+    \partopsep=0pt
+}
+#2
+\end{list}
+\noindent
+\textit{Choose an option (A, B, C, or D) that best answers each question.}
+}
+
+\else
+% =====================================================================
+%  PANDOC (DOCX / HTML)  — cùng cú pháp, hiển thị tương đương PDF.
+%  Các lệnh \VACT... được bộ lọc vact.lua xử lý:
+%    \stepcounter{question}, \thequestion  -> đánh số câu
+%    \VACTfrom, \VACTto{n}                 -> "từ ... đến ..." của \reading
+%    \VACTright                            -> căn phải đoạn văn
+%    \VACTpoemstart, \VACTpoemend          -> khối thơ (poemblock) xếp cạnh nhau
+%    \VACTpimgtext/img/end                  -> \pimg: chữ bên trái, ảnh bên phải
+%    \VACTchoiceOne|Two|Four|Auto      -> bảng/khối đáp án
+% =====================================================================
+\newcommand{\myuline}[1]{\uline{#1}}
+% ô trống: gạch dưới ~1.25cm (pandoc bỏ \hspace nên dùng dấu cách không ngắt)
+\renewcommand{\blank}{\uline{~~~~~~~~~~~~} }
+
+\newenvironment{poemblock}{\par\VACTpoemstart\par}{\par\VACTpoemend\par}
+
+\newcommand{\q}[1]{
+\par
+\stepcounter{question}
+\textbf{Câu \thequestion:} #1
+\par
+}
+
+\newcommand{\err}[2]{\uline{#1}\textsubscript{#2}}
+
+\newcommand{\errorq}[9]{
+\par
+\stepcounter{question}
+\textbf{Câu \thequestion: }#1 \err{#2}{\textbf{A}} #3 \err{#4}{\textbf{B}} #5 \err{#6}{\textbf{C}} #7 \err{#8}{\textbf{D}} #9
+\par
+}
+
+\newcommand{\pimg}[2]{
+\par
+\VACTpimgtext
+\par
+#1
+\par
+\VACTpimgimg
+\par
+#2
+\par
+\VACTpimgend
+\par
+}
+\renewcommand{\caption}[1]{\par #1\par}
+
+\newcommand{\p}[1]{
+\par
+#1
+\par
+}
+
+\newcommand{\source}[2]{
+\par
+\VACTright (#1, \textit{#2})
+\par
+}
+
+\newcommand{\choiceOne}[4]{
+\par
+\begin{tabular}{l}
+\VACTchoiceOne{}\textbf{A.} #1 \\
+\textbf{B.} #2 \\
+\textbf{C.} #3 \\
+\textbf{D.} #4 \\
+\end{tabular}
+\par
+}
+
+\newcommand{\choiceTwo}[4]{
+\par
+\begin{tabular}{ll}
+\VACTchoiceTwo{}\textbf{A.} #1 & \textbf{B.} #2 \\
+\textbf{C.} #3 & \textbf{D.} #4 \\
+\end{tabular}
+\par
+}
+
+\newcommand{\choiceFour}[4]{
+\par
+\begin{tabular}{llll}
+\VACTchoiceFour{}\textbf{A.} #1 & \textbf{B.} #2 & \textbf{C.} #3 & \textbf{D.} #4 \\
+\end{tabular}
+\par
+}
+
+% \choice: bộ lọc vact.lua chọn bố cục (lấy từ file .aux của bản PDF nếu có,
+% nếu không thì ước lượng theo độ dài chữ)
+\newcommand{\choice}[4]{
+\par
+\begin{tabular}{llll}
+\VACTchoiceAuto{}\textbf{A.} #1 & \textbf{B.} #2 & \textbf{C.} #3 & \textbf{D.} #4 \\
+\end{tabular}
+\par
+}
+
+\newcommand{\reading}[2]{
+\par
+\textbf{Dựa vào thông tin dưới đây để trả lời các câu từ \VACTfrom{} đến \VACTto{#1}}
+\par
+#2
+\par
+}
+
+\newcommand{\engread}[2]{
+\par
+\textbf{Questions \VACTfrom{}-\VACTto{#1}:} \textit{Read the passage carefully.}
+\begin{enumerate}
+#2
+\end{enumerate}
+\textit{Choose an option (A, B, C, or D) that best answers each question.}
+\par
+}
+\fi

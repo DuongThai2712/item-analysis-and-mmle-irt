@@ -1,0 +1,48 @@
+NHẬT KÝ ĐẢO ĐỀ — mã đề 899 (STT 8)
+============================================================
+[Cấu trúc] Cụm #1: content/tv/reading1 -> content/tv/reading2
+[Cấu trúc] Cụm #2: content/ta/eng_read1 -> content/ta/eng_read2
+[Cấu trúc] Cụm #3: content/toan/streak2/reading3 -> content/toan/streak2/reading1 -> content/toan/streak2/reading2
+[Cấu trúc] Cụm #4: content/toan/streak3/reading1 -> content/toan/streak3/reading2 -> content/toan/streak3/reading4 -> content/toan/streak3/reading3
+[Cấu trúc] Cụm #5: content/logic/reading2 -> content/logic/reading1
+[Cấu trúc] Cụm #6: content/ptsl/reading1 -> content/ptsl/reading2
+[Cấu trúc] Cụm #7: content/slkh/reading3 -> content/slkh/reading2 -> content/slkh/reading5 -> content/slkh/reading1 -> content/slkh/reading4 -> content/slkh/reading6
+           đảo thành: content/tv/reading1 -> content/tv/reading2
+           đảo thành: content/ta/eng_read1 -> content/ta/eng_read2
+           đảo thành: content/toan/streak2/reading1 -> content/toan/streak2/reading3 -> content/toan/streak2/reading2
+           đảo thành: content/toan/streak3/reading3 -> content/toan/streak3/reading4 -> content/toan/streak3/reading1 -> content/toan/streak3/reading2
+           đảo thành: content/logic/reading2 -> content/logic/reading1
+           đảo thành: content/ptsl/reading1 -> content/ptsl/reading2
+           đảo thành: content/slkh/reading2 -> content/slkh/reading1 -> content/slkh/reading5 -> content/slkh/reading6 -> content/slkh/reading3 -> content/slkh/reading4
+[content/tv/single] \group #1: câu#1 | câu#2
+                      -> câu#1 | câu#2
+[content/tv/single] \group #2: câu#3 | câu#4 | câu#5
+                      -> câu#3 | câu#5 | câu#4
+[content/tv/single] \group #3: câu#6 | câu#7 | câu#8 | câu#9
+                      -> câu#7 | câu#6 | câu#9 | câu#8
+[content/tv/single] \group #4: câu#10 | câu#11 | câu#12 | câu#13 | câu#14
+                      -> câu#13 | câu#10 | câu#11 | câu#14 | câu#12
+[content/tv/single] \group #5: câu#15 | câu#16 | câu#17 | câu#18 | câu#19 | câu#20
+                      -> câu#15 | câu#18 | câu#17 | câu#16 | câu#19 | câu#20
+[content/ta/part1] \group #1: câu#31 | câu#32 | câu#33 | câu#34 | câu#35
+                     -> câu#31 | câu#32 | câu#35 | câu#33 | câu#34
+[content/ta/part2] \group #1: câu#36 | câu#37 | câu#38 | câu#39
+                     -> câu#37 | câu#38 | câu#39 | câu#36
+[content/ta/part3] \group #1: câu#41 | câu#42 | câu#43 | câu#44 | câu#45
+                     -> câu#44 | câu#42 | câu#45 | câu#43 | câu#41
+[content/toan/single] \group #1: câu#61 | câu#62
+                        -> câu#62 | câu#61
+[content/toan/single] \group #2: câu#63 | câu#64
+                        -> câu#63 | câu#64
+[content/toan/single] \group #3: câu#65 | câu#66
+                        -> câu#66 | câu#65
+[content/toan/single] \group #4: câu#67 | câu#68
+                        -> câu#68 | câu#67
+[content/toan/single] \group #5: câu#69 | câu#70
+                        -> câu#69 | câu#70
+[content/toan/single] \group #6: câu#71 | câu#72
+                        -> câu#71 | câu#72
+[content/toan/single] \randomgroup #1: nhóm[câu#62,câu#61] | nhóm[câu#63,câu#64] | nhóm[câu#66,câu#65] | nhóm[câu#68,câu#67]
+                           -> nhóm[câu#66,câu#65] | nhóm[câu#62,câu#61] | nhóm[câu#68,câu#67] | nhóm[câu#63,câu#64]
+[content/toan/single] \randomgroup #2: nhóm[câu#69,câu#70] | nhóm[câu#71,câu#72]
+                           -> nhóm[câu#69,câu#70] | nhóm[câu#71,câu#72]
