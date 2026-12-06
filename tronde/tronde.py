@@ -113,7 +113,7 @@ def find_outside_comment(content, needle, start=0):
 
 
 def parse_choice_in_text(text):
-    m = re.search(r'\\choice(?:One|Two|Four)', text)
+    m = re.search(r'\\choice', text)
     if not m:
         return None
     macro = m.group()
@@ -283,7 +283,7 @@ def tokenize_content(content):
             if j < n and content[j] == '{':
                 end = find_matching_brace(content, j)
                 q_text = content[i:end + 1]
-                if not re.search(r'\\choice(?:One|Two|Four)', q_text):
+                if not re.search(r'\\choice', q_text):
                     next_q_pos = n
                     for nc in [r'\q{', r'\q ', r'\errorq{']:
                         # SỬA: dùng find_outside_comment thay vì content.find
@@ -293,7 +293,7 @@ def tokenize_content(content):
                         if nidx != -1 and nidx < next_q_pos:
                             next_q_pos = nidx
                     between = content[end + 1:next_q_pos]
-                    cm = re.search(r'\\choice(?:One|Two|Four)', between)
+                    cm = re.search(r'\\choice', between)
                     if cm:
                         cm_pos = end + 1 + cm.start() + len(cm.group())
                         for _ in range(4):
@@ -777,7 +777,7 @@ def load_project(source_dir):
                 res = parse_choice_in_text(text)
                 if res is None:
                     P.warnings.append(f"{where} KHÔNG tìm thấy macro "
-                                      f"\\choiceOne/\\choiceTwo/\\choiceFour hợp lệ. {snip}")
+                                      f"\\choice hợp lệ. {snip}")
                 else:
                     u['choice'] = res
                     marks = {i for i, (_, hp) in enumerate(res[2]) if hp}
